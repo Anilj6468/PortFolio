@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AURA STORE</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --primary: #111827;
+        --primary-hover: #374151;
+        --border: #e2e8f0;
+        --radius: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: var(--bg);
+        color: var(--text-main);
+      }
+
+      .hidden-input {
+        display: none;
+      }
+
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 5%;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .logo {
+        font-weight: 800;
+        font-size: 1.25rem;
+        letter-spacing: 1px;
+        text-decoration: none;
+        color: var(--text-main);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: var(--text-muted);
+        font-weight: 500;
+        font-size: 0.95rem;
+        transition: color 0.2s;
+        white-space: nowrap;
+      }
+
+      .nav-links a:hover {
+        color: var(--text-main);
+      }
+
+      .search-bar {
+        flex: 1;
+        min-width: 180px;
+        max-width: 320px;
+        padding: 0.6rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 99px;
+        outline: none;
+        font-size: 0.95rem;
+      }
+
+      .search-bar:focus {
+        border-color: var(--primary);
+      }
+
+      .cart-btn {
+        background: var(--primary);
+        color: #fff;
+        padding: 0.6rem 1.2rem;
+        border-radius: 99px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+        user-select: none;
+        white-space: nowrap;
+      }
+
+      .cart-btn:hover {
+        background: var(--primary-hover);
+      }
+
+      .hero {
+        text-align: center;
+        padding: 3.5rem 1rem;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .hero h1 {
+        font-size: 2.2rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .hero p {
+        color: var(--text-muted);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 5%;
+      }
+
+      .filters {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .filter-pill {
+        padding: 0.5rem 1.25rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 99px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s;
+        user-select: none;
+      }
+
+      .filter-pill:hover {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+
+      #cat-all:checked ~ .filters label[for="cat-all"],
+      #cat-home:checked ~ .filters label[for="cat-home"],
+      #cat-electronics:checked ~ .filters label[for="cat-electronics"],
+      #cat-accessories:checked ~ .filters label[for="cat-accessories"] {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+
+      #cat-home:checked
+        ~ .product-grid
+        .product-card:not([data-category="home"]),
+      #cat-electronics:checked
+        ~ .product-grid
+        .product-card:not([data-category="electronics"]),
+      #cat-accessories:checked
+        ~ .product-grid
+        .product-card:not([data-category="accessories"]) {
+        display: none;
+      }
+
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.75rem;
+      }
+
+      .product-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      }
+
+      .img-wrapper {
+        height: 220px;
+        overflow: hidden;
+        background: #f1f5f9;
+      }
+
+      .img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+
+      .product-card:hover .img-wrapper img {
+        transform: scale(1.04);
+      }
+
+      .product-info {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+
+      .category-tag {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+      }
+
+      .product-info h3 {
+        font-size: 1.05rem;
+        margin-bottom: 1rem;
+        flex: 1;
+      }
+
+      .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .price {
+        font-weight: 700;
+        font-size: 1.1rem;
+      }
+
+      .add-btn {
+        background: #f1f5f9;
+        color: var(--text-main);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          color 0.2s;
+        user-select: none;
+      }
+
+      .add-btn:hover {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .info-section {
+        max-width: 1200px;
+        margin: 0 auto 2rem;
+        padding: 2rem 5%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+
+      .info-section h2 {
+        font-size: 1.4rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .info-section p {
+        color: var(--text-muted);
+        line-height: 1.6;
+      }
+
+      .cart-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        pointer-events: none;
+        visibility: hidden;
+        transition: visibility 0.3s;
+      }
+
+      .overlay-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        cursor: pointer;
+      }
+
+      .cart-drawer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        max-width: 380px;
+        height: 100%;
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+      }
+
+      #cart-toggle:checked ~ .cart-overlay {
+        pointer-events: auto;
+        visibility: visible;
+      }
+
+      #cart-toggle:checked ~ .cart-overlay .overlay-backdrop {
+        opacity: 1;
+      }
+
+      #cart-toggle:checked ~ .cart-overlay .cart-drawer {
+        transform: translateX(0);
+      }
+
+      .cart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .close-btn {
+        font-size: 1.25rem;
+        cursor: pointer;
+        padding: 0.25rem;
+      }
+
+      .cart-items {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem 0;
+      }
+
+      .cart-item {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .cart-item img {
+        width: 64px;
+        height: 64px;
+        border-radius: 8px;
+        object-fit: cover;
+      }
+
+      .item-details h4 {
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .qty-badge {
+        display: inline-block;
+        margin-top: 0.4rem;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        background: #f1f5f9;
+        padding: 0.2rem 0.6rem;
+        border-radius: 6px;
+      }
+
+      .cart-footer {
+        border-top: 1px solid var(--border);
+        padding-top: 1rem;
+      }
+
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+      }
+
+      .checkout-btn {
+        display: block;
+        text-align: center;
+        width: 100%;
+        padding: 0.85rem;
+        background: var(--primary);
+        color: #fff;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .checkout-btn:hover {
+        background: var(--primary-hover);
+      }
+    </style>
+  </head>
+  <body>
+    <input type="checkbox" id="cart-toggle" class="hidden-input" />
+
+    <header class="navbar">
+      <a href="#home" class="logo">AURA STORE</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#shop">Shop</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <input type="text" class="search-bar" placeholder="Search products..." />
+      <label for="cart-toggle" class="cart-btn">Add to Cart</label>
+    </header>
+
+    <section id="home" class="hero">
+      <h1>Curated Essentials for Modern Living</h1>
+      <p>Minimalist design meets everyday functionality.</p>
+    </section>
+
+    <main id="shop" class="container">
+      <input
+        type="radio"
+        name="category"
+        id="cat-all"
+        class="hidden-input"
+        checked
+      />
+      <input type="radio" name="category" id="cat-home" class="hidden-input" />
+      <input
+        type="radio"
+        name="category"
+        id="cat-electronics"
+        class="hidden-input"
+      />
+      <input
+        type="radio"
+        name="category"
+        id="cat-accessories"
+        class="hidden-input"
+      />
+
+      <div class="filters">
+        <label for="cat-all" class="filter-pill">All</label>
+        <label for="cat-home" class="filter-pill">Home</label>
+        <label for="cat-electronics" class="filter-pill">Electronics</label>
+        <label for="cat-accessories" class="filter-pill">Accessories</label>
+      </div>
+
+      <div class="product-grid">
+        <article class="product-card" data-category="home">
+          <div class="img-wrapper">
+            <img
+              src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=500&q=80"
+              alt="Minimalist Ceramic Mug"
+            />
+          </div>
+          <div class="product-info">
+            <span class="category-tag">Home</span>
+            <h3>Minimalist Ceramic Mug</h3>
+            <div class="card-footer">
+              <span class="price">$24.00</span>
+              <label for="cart-toggle" class="add-btn">+ Add</label>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="electronics">
+          <div class="img-wrapper">
+            <img
+              src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=80"
+              alt="Wireless Noise-Canceling Headphones"
+            />
+          </div>
+          <div class="product-info">
+            <span class="category-tag">Electronics</span>
+            <h3>Wireless Noise-Canceling Headphones</h3>
+            <div class="card-footer">
+              <span class="price">$199.00</span>
+              <label for="cart-toggle" class="add-btn">+ Add</label>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="accessories">
+          <div class="img-wrapper">
+            <img
+              src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=500&q=80"
+              alt="Everyday Canvas Backpack"
+            />
+          </div>
+          <div class="product-info">
+            <span class="category-tag">Accessories</span>
+            <h3>Everyday Canvas Backpack</h3>
+            <div class="card-footer">
+              <span class="price">$68.00</span>
+              <label for="cart-toggle" class="add-btn">+ Add</label>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="accessories">
+          <div class="img-wrapper">
+            <img
+              src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80"
+              alt="Smart Analog Watch"
+            />
+          </div>
+          <div class="product-info">
+            <span class="category-tag">Accessories</span>
+            <h3>Smart Analog Watch</h3>
+            <div class="card-footer">
+              <span class="price">$145.00</span>
+              <label for="cart-toggle" class="add-btn">+ Add</label>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="home">
+          <div class="img-wrapper">
+            <img
+              src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=500&q=80"
+              alt="Desk Lamp with Wooden Base"
+            />
+          </div>
+          <div class="product-info">
+            <span class="category-tag">Home</span>
+            <h3>Desk Lamp with Wooden Base</h3>
+            <div class="card-footer">
+              <span class="price">$54.00</span>
+              <label for="cart-toggle" class="add-btn">+ Add</label>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="electronics">
+          <div class="img-wrapper">
+            <img
+              src="https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=500&q=80"
+              alt="Mechanical Keycap Set"
+            />
+          </div>
+          <div class="product-info">
+            <span class="category-tag">Electronics</span>
+            <h3>Mechanical Keycap Set</h3>
+            <div class="card-footer">
+              <span class="price">$45.00</span>
+              <label for="cart-toggle" class="add-btn">+ Add</label>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <section id="about" class="info-section">
+      <h2>About Aura Store</h2>
+      <p>
+        At <strong>AURA STORE</strong>, we believe everyday objects should bring
+        calm, clarity, and intention to your routine. We curate minimalist
+        essentials across home goods, electronics, and daily
+        accessories—combining clean design with practical everyday function.
+      </p>
+      <p>
+        From morning rituals and focused workspaces to effortless travel and
+        daily carry, every piece is chosen to fit naturally into modern living
+        without unnecessary clutter.
+      </p><br>
+            <h3>What Guides Us</h3>
+      <ul><br>
+        <li>
+          <strong>Thoughtful Minimalism:</strong> Timeless forms and balanced
+          aesthetics.
+        </li>
+        <li>
+          <strong>Built for Daily Use:</strong> Dependable materials and
+          intuitive utility.
+        </li>
+        <li>
+          <strong>Curated Essentials:</strong> Focused selections across home,
+          tech, and carry.
+        </li>
+      </ul>
+    </section>
+
+    <section id="contact" class="info-section">
+      <h2>Contact</h2>
+      <p>
+        Questions or wholesale inquiries? Reach out at
+        support@aurastore.example.
+      </p>
+    </section>
+
+    <div class="cart-overlay">
+      <label for="cart-toggle" class="overlay-backdrop"></label>
+      <aside class="cart-drawer">
+        <div class="cart-header">
+          <h2>Your Cart</h2>
+          <label for="cart-toggle" class="close-btn">✕</label>
+        </div>
+
+        <div class="cart-items">
+          <div class="cart-item">
+            <img
+              src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=200&q=80"
+              alt="Minimalist Ceramic Mug"
+            />
+            <div class="item-details">
+              <h4>Minimalist Ceramic Mug</h4>
+              <p>$24.00</p>
+              <span class="qty-badge">Qty: 1</span>
+            </div>
+          </div>
+
+          <div class="cart-item">
+            <img
+              src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=200&q=80"
+              alt="Wireless Headphones"
+            />
+            <div class="item-details">
+              <h4>Wireless Headphones</h4>
+              <p>$199.00</p>
+              <span class="qty-badge">Qty: 1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cart-footer">
+          <div class="total-row">
+            <span>Subtotal</span>
+            <span>$223.00</span>
+          </div>
+          <label for="cart-toggle" class="checkout-btn"
+            >Proceed to Checkout</label
+          >
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>
